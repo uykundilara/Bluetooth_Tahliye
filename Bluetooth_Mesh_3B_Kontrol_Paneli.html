@@ -1,0 +1,1999 @@
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Bluetooth Mesh | 3B Tahliye Kontrol Paneli</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #0b1220;
+    color: #e2e8f0;
+    font: 14px Arial, sans-serif;
+}
+
+header {
+    height: 72px;
+    background: #111c30;
+    border-bottom: 1px solid #334155;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+h1 { margin: 0; font-size: 18px; }
+small { color: #9aabc0; }
+
+#layout {
+    display: flex;
+    height: calc(100vh - 72px);
+    min-height: 400px;
+}
+
+aside {
+    width: 300px;
+    flex-shrink: 0;
+    background: #111c30;
+    border-right: 1px solid #334155;
+    overflow: auto;
+    padding: 15px;
+}
+
+section {
+    padding: 12px 0;
+    border-bottom: 1px solid #334155;
+}
+
+h2 {
+    font-size: 12px;
+    color: #a5b4cf;
+    letter-spacing: .5px;
+    margin: 4px 0 12px;
+}
+
+button, select, .file-button {
+    background: #263750;
+    color: white;
+    border: 1px solid #44546b;
+    border-radius: 7px;
+    padding: 10px;
+    cursor: pointer;
+    font: inherit;
+}
+
+button:hover, .file-button:hover {
+    background: #3b5275;
+}
+
+button.selected, .primary {
+    background: #4f46e5;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.wide {
+    width: 100%;
+    margin: 5px 0;
+}
+
+#main {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+#view {
+    position: relative;
+    flex: 1;
+    min-height: 350px;
+    background: #0b1222;
+    border: 1px solid #34445f;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#canvas {
+    position: absolute;
+    inset: 0;
+}
+
+#canvas canvas { display: block; }
+
+#tools {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: calc(100% - 185px);
+}
+
+#tools button, .file-button {
+    font-size: 12px;
+    padding: 9px;
+}
+
+#coords {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    background: #101c30eb;
+    border: 1px solid #44546b;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+    pointer-events: none;
+}
+
+#floating {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: min(330px, calc(100% - 28px));
+    max-height: 65%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+}
+
+details {
+    flex-shrink: 0;
+    background: #101c30f5;
+    border: 1px solid #44546b;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+summary {
+    padding: 12px;
+    background: #213047;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+details > div {
+    padding: 12px;
+    font-size: 12px;
+}
+
+.info {
+    white-space: pre-line;
+    border: 1px solid #334155;
+    background: #0b1220;
+    border-radius: 7px;
+    padding: 10px;
+    margin: 8px 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#logs {
+    max-height: 145px;
+    overflow-y: auto;
+    font: 11px/1.7 monospace;
+}
+
+.note {
+    font-size: 12px;
+    color: #aabbd0;
+    line-height: 1.5;
+}
+
+.mode.selected { background: #2563eb; }
+
+#message {
+    color: #67e8f9;
+    font-size: 12px;
+    padding: 10px 0;
+    min-height: 36px;
+}
+
+#model-tag {
+    color: #34d399;
+    font-size: 12px;
+}
+
+#heading {
+    padding: 8px 2px;
+    font-size: 12px;
+    color: #bdcffa;
+}
+
+@media (max-width: 820px) {
+    #layout {
+        height: auto;
+        display: block;
+    }
+
+    aside {
+        width: 100%;
+        max-height: 290px;
+    }
+
+    #main { height: 65vh; }
+
+    #tools {
+        max-width: calc(100% - 25px);
+    }
+
+    #coords { top: 65px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>⚠ AFET & ACİL DURUM KONTROL MERKEZİ</h1>
+        <small>Bluetooth Mesh · 4 Kat · 3B Bina Simülasyonu</small>
+    </div>
+
+    <b id="model-tag">MODEL BEKLENİYOR</b>
+</header>
+
+<div id="layout">
+
+    <!-- SOL PANEL -->
+    <aside>
+
+        <section>
+            <h2>KAT SEÇİMİ</h2>
+
+            <div class="grid">
+                <button data-floor="0">Zemin Kat</button>
+                <button data-floor="1">1. Kat</button>
+                <button data-floor="2">2. Kat</button>
+                <button data-floor="3">3. Kat</button>
+            </div>
+
+            <button class="wide" data-floor="4">
+                Tüm Bina (3B)
+            </button>
+        </section>
+
+        <section>
+            <h2>HIZLI KONUM KOMUTLARI</h2>
+
+            <button class="wide" id="go-person">
+                👤 İnsana Git
+            </button>
+
+            <button class="wide" id="go-fire">
+                🔥 Yangına Git
+            </button>
+
+            <button class="wide" id="go-elevator">
+                🏢 Asansöre Git (0,0,0)
+            </button>
+        </section>
+
+        <section>
+            <h2>BLUETOOTH MESH DÜĞÜMLERİ</h2>
+
+            <select id="node-select" class="wide"></select>
+
+            <button id="place-node" class="wide primary">
+                Bluetooth Düğümü Yerleştir
+            </button>
+
+            <button id="delete-node" class="wide">
+                Seçilen Düğümü Sil
+            </button>
+
+            <div id="node-info" class="info">
+                Henüz düğüm yerleştirilmedi.
+            </div>
+
+            <button id="export-nodes" class="wide">
+                JSON Kaydet
+            </button>
+
+            <label class="file-button"
+                   style="display:block;text-align:center">
+                JSON Yükle
+                <input id="import-nodes"
+                       type="file"
+                       accept=".json"
+                       hidden>
+            </label>
+
+            <div id="node-count"
+                 class="note"
+                 style="margin-top:12px">
+                0 / 20 düğüm
+            </div>
+        </section>
+
+        <section>
+            <h2>DURUM</h2>
+
+            <p class="note">
+                Bu uygulama sensörlere veya gerçek Bluetooth Mesh
+                donanımına bağlı değildir. Kişi ve yangın
+                işaretleri simülasyondur.
+            </p>
+
+            <button id="inspect" class="wide">
+                Seçimi Durdur / Koordinat Modu
+            </button>
+        </section>
+
+    </aside>
+
+    <!-- 3B MODEL -->
+    <main id="main">
+
+        <div id="heading">
+            GÖRÜNÜM: TÜM BİNA · Kat yüksekliği: 3,30 m
+        </div>
+
+        <div id="view">
+
+            <div id="canvas"></div>
+
+            <div id="tools">
+
+                <label class="file-button">
+                    📁 3B Modeli Yükle
+                    <input id="obj-input"
+                           type="file"
+                           accept=".obj"
+                           hidden>
+                </label>
+
+                <button id="view-top">Üstten Bak</button>
+                <button id="view-iso">3B Görünüm</button>
+                <button id="view-reset">Görünümü Sıfırla</button>
+            </div>
+
+            <div id="coords">
+                X: —<br>
+                Y: —<br>
+                Z: —
+            </div>
+
+            <!-- AÇILIP KAPANAN PANELLER -->
+            <div id="floating">
+
+                <details id="point-panel">
+                    <summary>
+                        📍 3B Model Üzerinde Nokta Seçimi
+                    </summary>
+
+                    <div>
+                        <button class="mode" data-mode="person">
+                            Kişi
+                        </button>
+
+                        <button class="mode" data-mode="fire">
+                            Yangın
+                        </button>
+
+                        <button class="mode" data-mode="inspect">
+                            Koordinat
+                        </button>
+
+                        <p class="note">
+                            Modu seçip bina yüzeyine tıkla.
+                        </p>
+
+                        <div id="person-info" class="info">
+                            Kişi: seçilmedi
+                        </div>
+
+                        <div id="fire-info" class="info">
+                            Yangın: seçilmedi
+                        </div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>
+                        ▸ Simülasyon İşlem Geçmişi
+                    </summary>
+
+                    <div id="logs">
+                        Sistem başlatıldı.
+                    </div>
+                </details>
+
+            </div>
+        </div>
+
+        <div id="message">
+            OBJ dosyasını yükleyebilirsin.
+        </div>
+
+    </main>
+</div>
+
+<script type="module">
+
+import * as THREE from "three";
+import {
+    OrbitControls
+} from "three/addons/controls/OrbitControls.js";
+
+// =======================================
+// TEMEL AYARLAR
+// =======================================
+
+const $ = id => document.getElementById(id);
+
+const ORIGIN = [208.832, -237.520, 0.007];
+const Z_SCALE = 1.1;
+
+const NAMES = [
+    "Zemin Kat",
+    "Kat 1",
+    "Kat 2",
+    "Kat 3",
+    "Tüm Bina"
+];
+
+const COLORS = {
+    KatYuzeyi: 0xbfc7cf,
+    KatAlani: 0xd9dee3,
+    OdaYuzeyi: 0xf4efe6,
+    KapiYuzeyi: 0x916b4b,
+    PencereYuzeyi: 0x6a9ec4,
+    OdaIcYapi: 0x7e8c99,
+    BalkonYuzeyi: 0x8fbfa3
+};
+
+// =======================================
+// THREE.JS
+// =======================================
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#0b1222");
+
+const camera = new THREE.PerspectiveCamera(
+    42, 1, 0.01, 100000
+);
+
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setPixelRatio(
+    Math.min(devicePixelRatio, 2)
+);
+
+$("canvas").appendChild(renderer.domElement);
+
+const controls = new OrbitControls(
+    camera,
+    renderer.domElement
+);
+
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xffffff,
+        0x8396b0,
+        1.7
+    )
+);
+
+const key = new THREE.DirectionalLight(
+    0xffffff, 2
+);
+
+key.position.set(40, -25, 70);
+scene.add(key);
+
+const model = new THREE.Group();
+const markers = new THREE.Group();
+
+scene.add(model, markers);
+
+// =======================================
+// DEĞİŞKENLER
+// =======================================
+
+let floors = [[], [], [], []];
+let meshes = [];
+let floor = 4;
+let mode = "inspect";
+
+let bounds = null;
+let person = null;
+let fire = null;
+let loaded = false;
+
+const materials = new Map();
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+/* =========================================
+   ZEMİN KAT SABİT BLUETOOTH KOORDİNATLARI
+
+   Referans: Asansör (0, 0, 0)
+   Montaj yüksekliği: 2.50 metre
+   ========================================= */
+
+const ZEMIN_SABIT_DUGUMLER = {
+
+    Z1: {
+        id: "Z1",
+        floor: 0,
+        xyz: [-2.735955495047546, 2.3163382517239235, 2.500],
+        locationType: "Yangın merdiveni giriş duvarı"
+    },
+
+    Z2: {
+        id: "Z2",
+        floor: 0,
+        xyz: [7.6597600936889645, 1.8175043174484056, 2.500],
+        locationType: "Orta alan - 1. köşe"
+    },
+
+    Z3: {
+        id: "Z3",
+        floor: 0,
+        xyz: [7.872684097290039, -6.121133577019086, 2.500],
+        locationType: "Orta alan - 2. köşe"
+    },
+
+    Z4: {
+        id: "Z4",
+        floor: 0,
+        xyz: [2.0787396590486176, 2.166485881805421, 2.500],
+        locationType: "Orta alan - 3. köşe"
+    },
+
+    Z5: {
+        id: "Z5",
+        floor: 0,
+        xyz: [-2.7734159600479393, -6.523091561440757, 2.500],
+        locationType: "Orta alan - 4. köşe"
+    }
+
+};
+
+// Zemin kat noktalarını sabit olarak başlat.
+let nodes = structuredClone(ZEMIN_SABIT_DUGUMLER);
+
+// ============================================
+// 4 KAT - 20 SABİT BLUETOOTH MESH DÜĞÜMÜ
+// Asansör referansı: (0, 0, 0)
+// Kat yüksekliği: 3.30 m
+// Bluetooth montaj yüksekliği: 2.50 m
+// ============================================
+
+const KAT_YUKSEKLIGI = 3.30;
+const MONTAJ_YUKSEKLIGI = 2.50;
+
+// Zemin kattaki 5 noktanın X ve Y değerlerini
+// diğer bütün katlara aynen kopyala.
+
+
+// 20 düğümü tarayıcıya kaydet.
+try {
+    localStorage.setItem(
+        "bt_nodes_v2",
+        JSON.stringify(nodes)
+    );
+} catch (error) {
+    console.warn("Bluetooth kayıt hatası:", error);
+}
+
+
+// Güncel koordinatları kaydet.
+try {
+    localStorage.setItem(
+        "bt_nodes_v2",
+        JSON.stringify(nodes)
+    );
+} catch (error) {
+    console.warn("Tarayıcı kaydı yapılamadı:", error);
+}
+
+
+// =======================================
+// YARDIMCI FONKSİYONLAR
+// =======================================
+
+function log(text) {
+    const element = document.createElement("div");
+
+    element.textContent =
+        "[" + new Date().toLocaleTimeString("tr-TR") +
+        "] " + text;
+
+    $("logs").appendChild(element);
+    $("logs").scrollTop = $("logs").scrollHeight;
+
+    $("message").textContent = text;
+}
+
+function material(category) {
+    if (!materials.has(category)) {
+
+        materials.set(
+            category,
+            new THREE.MeshStandardMaterial({
+                color: COLORS[category] ?? 0xa6b9c9,
+                side: THREE.DoubleSide,
+                metalness: 0,
+                roughness: 1,
+                flatShading: true,
+
+                polygonOffset: category === "KatAlani",
+                polygonOffsetFactor: -1,
+                polygonOffsetUnits: -1
+            })
+        );
+    }
+
+    return materials.get(category);
+}
+
+function visibleMeshes() {
+    return floor === 4 ? meshes : floors[floor];
+}
+
+function boxOf(objects) {
+    const box = new THREE.Box3();
+
+    for (const object of objects) {
+        box.expandByObject(object);
+    }
+
+    return box;
+}
+
+// =======================================
+// KAMERA
+// =======================================
+
+function focus(objects) {
+
+    if (!objects.length) return;
+
+    const box = boxOf(objects);
+    if (box.isEmpty()) return;
+
+    const center = box.getCenter(
+        new THREE.Vector3()
+    );
+
+    const size = box.getSize(
+        new THREE.Vector3()
+    );
+
+    const radius = Math.max(
+        size.length() / 2, 1
+    );
+
+    const fov = THREE.MathUtils.degToRad(
+        camera.fov
+    );
+
+    const horizontalFov = 2 * Math.atan(
+        Math.tan(fov / 2) *
+        Math.max(camera.aspect, 0.1)
+    );
+
+    const distance =
+        radius /
+        Math.sin(Math.min(fov, horizontalFov) / 2) *
+        1.08;
+
+    const direction = new THREE.Vector3(
+        1, -1.15, 0.95
+    ).normalize();
+
+    controls.target.copy(center);
+    camera.up.set(0, 0, 1);
+
+    camera.position.copy(
+        center.clone().addScaledVector(
+            direction, distance
+        )
+    );
+
+    camera.near = Math.max(
+        0.01, distance / 1000
+    );
+
+    camera.far = Math.max(
+        5000, distance * 100
+    );
+
+    camera.updateProjectionMatrix();
+
+    controls.minDistance = 0.2;
+    controls.maxDistance = distance * 20;
+    controls.update();
+}
+
+function topView() {
+
+    if (!loaded) return;
+
+    const box = boxOf(visibleMeshes());
+
+    const center = box.getCenter(
+        new THREE.Vector3()
+    );
+
+    const size = box.getSize(
+        new THREE.Vector3()
+    );
+
+    const fov = THREE.MathUtils.degToRad(
+        camera.fov
+    );
+
+    const aspect = Math.max(
+        camera.aspect, 0.1
+    );
+
+    const distance = 1.18 * Math.max(
+        size.y / (2 * Math.tan(fov / 2)),
+        size.x / (2 * Math.tan(fov / 2) * aspect),
+        10
+    );
+
+    camera.up.set(0, 1, 0);
+
+    controls.target.copy(center);
+
+    camera.position.set(
+        center.x,
+        center.y,
+        center.z + distance
+    );
+
+    camera.updateProjectionMatrix();
+    controls.update();
+}
+
+// =======================================
+// KAT SEÇİMİ
+// =======================================
+
+function changeFloor(number) {
+
+    floor = number;
+
+    floors.forEach((items, index) => {
+        items.forEach(mesh => {
+            mesh.visible =
+                number === 4 || index === number;
+        });
+    });
+
+    document.querySelectorAll(
+        "[data-floor]"
+    ).forEach(button => {
+
+        button.classList.toggle(
+            "selected",
+            Number(button.dataset.floor) === number
+        );
+    });
+
+    $("heading").textContent =
+        "GÖRÜNÜM: " +
+        NAMES[number].toUpperCase() +
+        " · Kat yüksekliği: 3,30 m";
+
+    updateNodeSelect();
+    drawMarkers();
+
+    if (loaded) {
+        focus(visibleMeshes());
+    }
+
+    log("Görünüm: " + NAMES[number]);
+}
+
+// =======================================
+// OBJ OKUMA
+// =======================================
+
+function parseOBJ(text) {
+
+    const vertices = [];
+    const groups = new Map();
+
+    let group = "Default";
+
+    for (const line of text.split(/\r?\n/)) {
+
+        const trimmed = line.trim();
+
+        if (
+            !trimmed ||
+            trimmed.startsWith("#")
+        ) continue;
+
+        const parts = trimmed.split(/\s+/);
+
+        if (parts[0] === "v") {
+
+            vertices.push(
+                parts.slice(1, 4).map(Number)
+            );
+
+        } else if (
+            parts[0] === "g" ||
+            parts[0] === "o"
+        ) {
+
+            group =
+                parts.slice(1).join("_") || "Default";
+
+        } else if (parts[0] === "f") {
+
+            if (!groups.has(group)) {
+                groups.set(group, []);
+            }
+
+            const indices = parts.slice(1).map(item => {
+                const index = parseInt(
+                    item.split("/")[0], 10
+                );
+
+                return index > 0
+                    ? index - 1
+                    : vertices.length + index;
+            });
+
+            for (
+                let i = 1;
+                i < indices.length - 1;
+                i++
+            ) {
+                groups.get(group).push([
+                    indices[0],
+                    indices[i],
+                    indices[i + 1]
+                ]);
+            }
+        }
+    }
+
+    return { vertices, groups };
+}
+
+function loadOBJ(text) {
+
+    const { vertices, groups } = parseOBJ(text);
+
+    if (!vertices.length) {
+        throw new Error(
+            "OBJ içinde vertex bulunamadı."
+        );
+    }
+
+    // Yeni model önce bellekte hazırlanır.
+    const next = [];
+    const nextFloors = [[], [], [], []];
+
+    for (const [name, triangles] of groups) {
+
+        const match = name.match(
+            /^([1-4])_(.*)$/
+        );
+
+        if (!match) continue;
+
+        const floorIndex = Number(match[1]) - 1;
+        const category = match[2];
+
+        const positions = [];
+
+        for (const triangle of triangles) {
+
+            const points = triangle.map(
+                index => vertices[index]
+            );
+
+            if (
+                points.some(
+                    p => !p || p.some(
+                        value => !Number.isFinite(value)
+                    )
+                )
+            ) continue;
+
+            const isRoofCategory =
+                category === "KatYuzeyi" ||
+                category === "OdaYuzeyi";
+
+            const upperZ = (floorIndex + 1) * 3;
+
+            if (
+                isRoofCategory &&
+                points.every(
+                    p => Math.abs(p[2] - upperZ) < 0.03
+                )
+            ) {
+                continue;
+            }
+
+            for (const point of points) {
+
+                positions.push(
+                    point[0] - ORIGIN[0],
+                    point[1] - ORIGIN[1],
+                    (point[2] - ORIGIN[2]) * Z_SCALE
+                );
+            }
+        }
+
+        if (!positions.length) continue;
+
+        const geometry = new THREE.BufferGeometry();
+
+        geometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(
+                positions, 3
+            )
+        );
+
+        geometry.computeVertexNormals();
+
+        const mesh = new THREE.Mesh(
+            geometry,
+            material(category)
+        );
+
+        mesh.userData.floor = floorIndex;
+
+        next.push(mesh);
+        nextFloors[floorIndex].push(mesh);
+    }
+
+    if (!next.length) {
+        throw new Error(
+            "OBJ dosyasında 1_ ile 4_ arasında " +
+            "kat grubu bulunamadı."
+        );
+    }
+
+    // Hazır model geçerli: eskisini değiştir.
+    for (const mesh of meshes) {
+        model.remove(mesh);
+        mesh.geometry.dispose();
+    }
+
+    meshes = next;
+    floors = nextFloors;
+
+    for (const mesh of meshes) {
+        model.add(mesh);
+    }
+
+    // calculateBounds() kullanılmıyor.
+    bounds = boxOf(meshes);
+
+    loaded = true;
+    person = null;
+    fire = null;
+
+    $("person-info").textContent = "Kişi: seçilmedi";
+    $("fire-info").textContent = "Yangın: seçilmedi";
+
+    $("model-tag").textContent = "3B MODEL YÜKLENDİ";
+
+    setCoords(null);
+    changeFloor(4);
+
+    log(
+        "OBJ yüklendi: " +
+        vertices.length + " nokta, " +
+        meshes.length + " grup"
+    );
+}
+
+// =======================================
+// KOORDİNATLAR
+// =======================================
+
+function setCoords(point) {
+
+    if (!point) {
+        $("coords").innerHTML =
+            "X: —<br>Y: —<br>Z: —";
+        return;
+    }
+
+    $("coords").innerHTML =
+        `X: ${point[0].toFixed(3)} m<br>` +
+        `Y: ${point[1].toFixed(3)} m<br>` +
+        `Z: ${point[2].toFixed(3)} m`;
+}
+
+// ==========================================
+// BLUETOOTH DUVAR DİBİ KONUM SİSTEMİ
+// ==========================================
+
+// Asansör: (0, 0, 0)
+// Bu değer metre cinsinden varsayılmıştır.
+// Duvarın önüne olan görsel mesafe.
+const DUVAR_MESAFESI = 0.15;
+
+// Düğüm konumlarını korumak için yeni kayıt alanı.
+const SABIT_NODE_KEY = "bluetooth_duvar_konumlari_v1";
+
+// Eski otomatik yerleşimleri yeni sisteme taşımıyoruz.
+let duvarDugumleri = {};
+
+try {
+    const kayit = localStorage.getItem(SABIT_NODE_KEY);
+
+    if (kayit) {
+        duvarDugumleri = JSON.parse(kayit);
+    }
+} catch (error) {
+    console.warn("Bluetooth kayıtları okunamadı:", error);
+}
+
+// Mevcut panelin kullandığı nodes değişkenini güncelle.
+nodes = duvarDugumleri;
+
+// Düğümlerin neyi temsil ettiğini tanımla.
+function dugumAciklamasi(id) {
+
+    const sira = Number(id.split("-").pop().replace("Z", ""));
+
+    const aciklamalar = {
+        1: "Yangın merdiveni giriş duvarı",
+        2: "Orta alan - 1. köşe",
+        3: "Orta alan - 2. köşe",
+        4: "Orta alan - 3. köşe",
+        5: "Orta alan - 4. köşe"
+    };
+
+    return aciklamalar[sira] || "Bluetooth düğümü";
+}
+
+// Duvardaki seçilen noktanın yakınında,
+// koridor tarafına doğru bir konum oluştur.
+function duvarOnuKoordinati(hit, kamera) {
+
+    const p = hit.point.clone();
+
+    // Üçgen yüzeyin normalini dünya koordinatına çevir.
+    const normal = hit.face.normal.clone();
+
+    normal.transformDirection(
+        hit.object.matrixWorld
+    ).normalize();
+
+    // Dikey duvarı seçtiğimizde normal yatay olmalı.
+    const yatayNormal = new THREE.Vector3(
+        normal.x,
+        normal.y,
+        0
+    );
+
+    if (yatayNormal.lengthSq() < 0.05) {
+        return null;
+    }
+
+    yatayNormal.normalize();
+
+    // Kameranın bulunduğu tarafa dönük normal.
+    const kamerayaYon = kamera.position.clone().sub(p);
+    kamerayaYon.z = 0;
+
+    if (yatayNormal.dot(kamerayaYon) < 0) {
+        yatayNormal.negate();
+    }
+
+    // Duvara sıfır yapışmak yerine
+    // küçük bir boşluk bırakıyoruz.
+    const sonuc = p.addScaledVector(
+        yatayNormal,
+        DUVAR_MESAFESI
+    );
+
+    return sonuc.toArray();
+}
+
+// Tıklanan OBJ duvarındaki gerçek koordinatı kaydet.
+function duvaraBluetoothYerlestir(hit) {
+
+    if (floor === 4) {
+        log("Önce yerleştirme yapılacak katı seç.");
+        return;
+    }
+
+    const tiklananKat = hit.object.userData.floor;
+
+    if (tiklananKat !== floor) {
+        log("Seçilen duvar farklı kata ait.");
+        return;
+    }
+
+    // Düğümü duvarın önüne taşıyoruz.
+    const koordinat = duvarOnuKoordinati(hit, camera);
+
+    if (!koordinat) {
+        log("Duvara tıkla. Zemin veya tavana tıklama.");
+        return;
+    }
+
+    const id = $("node-select").value;
+
+    nodes[id] = {
+        id: id,
+        floor: floor,
+        xyz: koordinat,
+        wallXYZ: hit.point.toArray(),
+        offset: DUVAR_MESAFESI,
+        locationType: dugumAciklamasi(id),
+        source: "gercek_obj_duvar_secimi"
+    };
+
+    // Eski oran temelli konumları kullanmadan kaydet.
+    try {
+        localStorage.setItem(
+            SABIT_NODE_KEY,
+            JSON.stringify(nodes)
+        );
+    } catch (error) {
+        log("Yerel kayıt yapılamadı. JSON yedeği al.");
+    }
+
+    drawMarkers();
+    updateNodeSelect();
+
+    log(
+        id + " duvar koordinatı: " +
+        koordinat.map(x => x.toFixed(3)).join(", ")
+    );
+
+    // Sonraki boş düğüme geç.
+    const sonraki = idsForFloor(floor).find(
+        isim => !nodes[isim]
+    );
+
+    if (sonraki) {
+        $("node-select").value = sonraki;
+    }
+
+    showNode();
+}
+
+// =======================================
+// BLUETOOTH DÜĞÜMLERİ
+// =======================================
+
+function idsForFloor(index) {
+
+    return Array.from(
+        { length: 5 },
+        (_, i) => {
+
+            return index === 0
+                ? "Z" + (i + 1)
+                : "K" + index + "-" + (i + 1);
+        }
+    );
+}
+
+function updateNodeSelect() {
+
+    const select = $("node-select");
+    const oldValue = select.value;
+
+    const ids = idsForFloor(
+        floor === 4 ? 0 : floor
+    );
+
+    select.replaceChildren();
+
+    for (const id of ids) {
+
+        const option = document.createElement(
+            "option"
+        );
+
+        option.value = id;
+
+        option.textContent =
+            id + (nodes[id] ? " ✓" : "");
+
+        select.appendChild(option);
+    }
+
+    if (ids.includes(oldValue)) {
+        select.value = oldValue;
+    }
+
+    showNode();
+}
+
+
+
+function showNode() {
+
+    const id = $("node-select").value;
+    const node = nodes[id];
+
+    if (!node) {
+
+        $("node-info").textContent =
+            id + " henüz konumlandırılmadı.";
+
+    } else {
+
+        $("node-info").textContent =
+            "Bluetooth: " + id + "\n" +
+            "Kat: " + NAMES[node.floor] + "\n" +
+            "Yer: " + (node.locationType || "-") + "\n" +
+            "X: " + node.xyz[0].toFixed(3) + " m\n" +
+            "Y: " + node.xyz[1].toFixed(3) + " m\n" +
+            "Z: " + node.xyz[2].toFixed(3) + " m";
+    }
+
+    $("node-count").textContent =
+        Object.keys(nodes).length + " / 20 düğüm";
+}
+
+
+
+
+function saveNodes() {
+
+    try {
+        localStorage.setItem(
+            SABIT_NODE_KEY,
+            JSON.stringify(nodes)
+        );
+
+        log("Sabit Bluetooth koordinatları kaydedildi.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        log(
+            "Kayıt başarısız. JSON dosyasına yedekle."
+        );
+    }
+}
+
+
+function selectMode(selectedMode) {
+
+    mode = selectedMode;
+
+    document.querySelectorAll(
+        "[data-mode]"
+    ).forEach(button => {
+
+        button.classList.toggle(
+            "selected",
+            button.dataset.mode === selectedMode
+        );
+    });
+
+    log("Mod: " + selectedMode);
+}
+
+// =======================================
+// İŞARETÇİLER
+// =======================================
+
+function disposeMarkers() {
+
+    for (const object of [...markers.children]) {
+
+        markers.remove(object);
+
+        if (object.geometry) {
+            object.geometry.dispose();
+        }
+
+        if (object.material) {
+            object.material.map?.dispose();
+            object.material.dispose();
+        }
+    }
+}
+
+function label(text, point) {
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 256;
+    canvas.height = 80;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#10243bdd";
+    ctx.fillRect(4, 7, 248, 66);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "bold 32px Arial";
+    ctx.fillText(text, 128, 53);
+
+    const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map: new THREE.CanvasTexture(canvas),
+            transparent: true,
+            depthTest: false
+        })
+    );
+
+    sprite.position.set(
+        point[0],
+        point[1],
+        point[2] + 0.65
+    );
+
+    sprite.scale.set(2.4, 0.75, 1);
+    sprite.renderOrder = 1001;
+
+    markers.add(sprite);
+}
+
+function dot(point, color, text) {
+
+    const modelSize = bounds
+        ? bounds.getSize(
+            new THREE.Vector3()
+        ).length()
+        : 30;
+
+    const radius = Math.max(
+        modelSize * 0.006, 0.12
+    );
+
+    const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            radius, 16, 12
+        ),
+        new THREE.MeshBasicMaterial({
+            color,
+            depthTest: false
+        })
+    );
+
+    mesh.position.set(...point);
+    mesh.renderOrder = 1000;
+
+    markers.add(mesh);
+
+    if (text) {
+        label(text, point);
+    }
+}
+
+
+// ==========================================
+// 20 SABİT BLUETOOTH MESH DÜĞÜMÜ
+// ==========================================
+
+function tumBluetoothlariOlustur() {
+
+    const zeminKonumlari = [
+        [-2.735955495047546,  2.3163382517239235],
+        [ 7.6597600936889645, 1.8175043174484056],
+        [ 7.872684097290039, -6.121133577019086],
+        [ 2.0787396590486176, 2.166485881805421],
+        [-2.7734159600479393, -6.523091561440757]
+    ];
+
+    const aciklamalar = [
+        "Yangın merdiveni giriş duvarı",
+        "Orta alan - 1. köşe",
+        "Orta alan - 2. köşe",
+        "Orta alan - 3. köşe",
+        "Orta alan - 4. köşe"
+    ];
+
+    // Önceki düğümleri temizle.
+    nodes = {};
+
+    // 4 kat × 5 düğüm
+    for (let kat = 0; kat < 4; kat++) {
+
+        const z = Number(
+            (2.50 + kat * 3.30).toFixed(2)
+        );
+
+        for (let i = 0; i < 5; i++) {
+
+            const id = kat === 0
+                ? `Z${i + 1}`
+                : `K${kat}-${i + 1}`;
+
+            nodes[id] = {
+                id: id,
+                floor: kat,
+                xyz: [
+                    zeminKonumlari[i][0],
+                    zeminKonumlari[i][1],
+                    z
+                ],
+                locationType: aciklamalar[i],
+                source: "sabit_bluetooth"
+            };
+        }
+    }
+
+    // Kalıcı kayıt
+    try {
+        localStorage.setItem(
+            "bt_nodes_v2",
+            JSON.stringify(nodes)
+        );
+    } catch (error) {
+        console.warn(error);
+    }
+
+    updateNodeSelect();
+    drawMarkers();
+
+    log("20 sabit Bluetooth düğümü oluşturuldu.");
+}
+
+function drawMarkers() {
+
+    disposeMarkers();
+
+    for (const [id, node] of Object.entries(nodes)) {
+
+        if (
+            node &&
+            Array.isArray(node.xyz) &&
+            node.xyz.length === 3 &&
+            (floor === 4 || node.floor === floor)
+        ) {
+            dot(node.xyz, 0x22d3ee, id);
+        }
+    }
+
+    if (
+        person &&
+        (floor === 4 || floor === person.floor)
+    ) {
+        dot(person.xyz, 0x3b82f6, "KİŞİ");
+    }
+
+    if (
+        fire &&
+        (floor === 4 || floor === fire.floor)
+    ) {
+        dot(fire.xyz, 0xff4040, "YANGIN");
+    }
+}
+
+function placeNode(point, floorIndex) {
+    
+// Zemin kattaki Bluetooth koordinatları kilitli.
+if (loaded) {
+    log("20 Bluetooth düğümünün tamamı sabit konumdadır.");
+    return;
+}
+
+
+
+    if (floor === 4 || floorIndex !== floor) {
+        log("Bluetooth için tek kat seçmelisin.");
+        return;
+    }
+
+    const id = $("node-select").value;
+
+    nodes[id] = {
+        id,
+        floor: floorIndex,
+        xyz: point,
+        source: "manuel_simulasyon"
+    };
+
+    saveNodes();
+    drawMarkers();
+    updateNodeSelect();
+
+    const next = idsForFloor(floorIndex).find(
+        name => !nodes[name]
+    );
+
+    if (next) {
+        $("node-select").value = next;
+    }
+
+    showNode();
+    log(id + " düğümü kaydedildi.");
+}
+
+// =======================================
+// KİŞİ / YANGIN KONUMU
+// =======================================
+
+function setTarget(point, floorIndex) {
+
+    const target = {
+        xyz: point,
+        floor: floorIndex,
+        source: "manuel_simulasyon"
+    };
+
+    if (mode === "person") {
+
+        person = target;
+
+        $("person-info").textContent =
+            "Kişi: " +
+            NAMES[floorIndex] + " | " +
+            point.map(x => x.toFixed(2)).join(", ");
+
+    } else {
+
+        fire = target;
+
+        $("fire-info").textContent =
+            "Yangın: " +
+            NAMES[floorIndex] + " | " +
+            point.map(x => x.toFixed(2)).join(", ");
+    }
+
+    drawMarkers();
+
+    log(
+        (mode === "person" ? "Kişi" : "Yangın") +
+        " konumu kaydedildi."
+    );
+}
+
+// =======================================
+// İNSANA GİT / YANGINA GİT
+// =======================================
+
+function targetFocus(target, title) {
+
+    if (!loaded) {
+        log("Önce OBJ modelini yüklemelisin.");
+        return;
+    }
+
+    if (!target) {
+        log(
+            title +
+            " için önce 3B binada bir nokta seçmelisin."
+        );
+
+        $("point-panel").open = true;
+        return;
+    }
+
+    // Hedefin bulunduğu kata geç
+    changeFloor(target.floor);
+
+    const point = new THREE.Vector3(
+        ...target.xyz
+    );
+
+    const size = boxOf(
+        visibleMeshes()
+    ).getSize(new THREE.Vector3());
+
+    const distance = Math.max(
+        size.length() * 0.55, 8
+    );
+
+    controls.target.copy(point);
+    camera.up.set(0, 0, 1);
+
+    camera.position.set(
+        point.x + distance * 0.7,
+        point.y - distance * 0.8,
+        point.z + distance * 0.8
+    );
+
+    camera.updateProjectionMatrix();
+    controls.update();
+
+    setCoords(target.xyz);
+
+    log(title + " noktasına odaklanıldı.");
+}
+
+// =======================================
+// ASANSÖRE GİT
+// =======================================
+
+function elevator() {
+
+    if (!loaded) {
+        log("Önce OBJ modelini yüklemelisin.");
+        return;
+    }
+
+    changeFloor(0);
+
+    const point = new THREE.Vector3(0, 0, 0);
+
+    const size = boxOf(
+        floors[0]
+    ).getSize(new THREE.Vector3());
+
+    const distance = Math.max(
+        size.length() * 0.55, 8
+    );
+
+    controls.target.copy(point);
+    camera.up.set(0, 0, 1);
+
+    camera.position.set(
+        distance * 0.7,
+        -distance * 0.8,
+        distance * 0.8
+    );
+
+    camera.updateProjectionMatrix();
+    controls.update();
+
+    setCoords([0, 0, 0]);
+
+    log(
+        "Asansör referansı (0,0,0) gösteriliyor. " +
+        "Tahliye rotası hesaplanmadı."
+    );
+}
+
+// =======================================
+// FAREYLE 3B NOKTA SEÇİMİ
+// =======================================
+
+let press = null;
+
+renderer.domElement.addEventListener(
+    "pointerdown",
+    event => {
+
+        press = event.button === 0
+            ? { x: event.clientX, y: event.clientY }
+            : null;
+    }
+);
+
+renderer.domElement.addEventListener(
+    "pointerup",
+    event => {
+
+        if (
+            !loaded ||
+            !press ||
+            event.button !== 0
+        ) return;
+
+        const movement = Math.hypot(
+            event.clientX - press.x,
+            event.clientY - press.y
+        );
+
+        press = null;
+
+        // Sürüklemeyi tıklama sanma
+        if (movement > 6) return;
+
+        const rect =
+            renderer.domElement.getBoundingClientRect();
+
+        pointer.set(
+            (event.clientX - rect.left) /
+            rect.width * 2 - 1,
+
+            -(event.clientY - rect.top) /
+            rect.height * 2 + 1
+        );
+
+        raycaster.setFromCamera(pointer, camera);
+
+        const hit = raycaster.intersectObjects(
+            visibleMeshes(),
+            false
+        )[0];
+
+        if (!hit) return;
+
+        const point = hit.point.toArray();
+        const floorIndex = hit.object.userData.floor;
+
+        setCoords(point);
+
+       if (mode === "bluetooth") {
+    duvaraBluetoothYerlestir(hit);
+} else if (
+            mode === "person" ||
+            mode === "fire"
+        ) {
+
+            setTarget(point, floorIndex);
+
+        } else {
+
+            log(
+                "Koordinat: " +
+                point.map(
+                    value => value.toFixed(3)
+                ).join(", ")
+            );
+        }
+    }
+);
+
+// =======================================
+// DÜĞME BAĞLANTILARI
+// =======================================
+
+$("obj-input").addEventListener(
+    "change",
+    async event => {
+
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        try {
+            const text = await file.text();
+            loadOBJ(text);
+
+        } catch (error) {
+
+            console.error(error);
+
+            log(
+                "OBJ yükleme sorunu: " +
+                error.message
+            );
+
+            alert(
+                "OBJ okunamadı: " +
+                error.message
+            );
+        }
+
+        event.target.value = "";
+    }
+);
+
+document.querySelectorAll(
+    "[data-floor]"
+).forEach(button => {
+
+    button.onclick = () => {
+        changeFloor(
+            Number(button.dataset.floor)
+        );
+    };
+});
+
+document.querySelectorAll(
+    "[data-mode]"
+).forEach(button => {
+
+    button.onclick = () => {
+        selectMode(button.dataset.mode);
+    };
+});
+
+$("view-top").onclick = topView;
+
+$("view-iso").onclick = () => {
+    focus(visibleMeshes());
+};
+
+$("view-reset").onclick = () => {
+    focus(visibleMeshes());
+};
+
+$("go-person").onclick = () => {
+    targetFocus(person, "Kişi");
+};
+
+$("go-fire").onclick = () => {
+    targetFocus(fire, "Yangın");
+};
+
+$("go-elevator").onclick = elevator;
+
+$("place-node").onclick = () => {
+
+    if (floor === 4) {
+        log(
+            "Bluetooth yerleştirmek için " +
+            "önce tek kat seçmelisin."
+        );
+        return;
+    }
+
+    selectMode("bluetooth");
+};
+
+$("inspect").onclick = () => {
+    selectMode("inspect");
+};
+
+$("node-select").onchange = showNode;
+
+$("delete-node").onclick = () => {
+
+    const id = $("node-select").value;
+    
+
+if (nodes[id]?.source === "sabit_bluetooth") {
+    log("Sabit Bluetooth düğümleri silinemez.");
+    return;
+}
+
+
+
+    delete nodes[id];
+
+    saveNodes();
+    updateNodeSelect();
+    drawMarkers();
+
+    log(id + " silindi.");
+};
+
+// =======================================
+// JSON KAYDET / YÜKLE
+// =======================================
+
+$("export-nodes").onclick = () => {
+
+    const data = {
+        originOBJ: ORIGIN,
+        floorHeightMetres: 3.3,
+        nodes
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "bluetooth_dugumleri.json";
+
+    a.click();
+
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
+};
+
+$("import-nodes").onchange = async event => {
+
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+
+        const data = JSON.parse(
+            await file.text()
+        );
+
+        const valid = {};
+
+        for (const [id, node] of Object.entries(
+            data.nodes || {}
+        )) {
+
+            if (
+                /^(Z[1-5]|K[1-3]-[1-5])$/.test(id) &&
+                Array.isArray(node.xyz) &&
+                node.xyz.length === 3 &&
+                node.xyz.every(Number.isFinite) &&
+                Number.isInteger(node.floor) &&
+                node.floor >= 0 &&
+                node.floor <= 3
+            ) {
+                valid[id] = node;
+            }
+        }
+
+        nodes = valid;
+
+        saveNodes();
+        updateNodeSelect();
+        drawMarkers();
+
+        log("Bluetooth JSON yüklendi.");
+
+    } catch (error) {
+
+        log(
+            "JSON hatası: " +
+            error.message
+        );
+    }
+
+    event.target.value = "";
+};
+
+// =======================================
+// EKRAN BOYUTU VE ANİMASYON
+// =======================================
+
+const resizeObserver = new ResizeObserver(() => {
+
+    const element = $("canvas");
+
+    const width = element.clientWidth;
+    const height = element.clientHeight;
+
+    if (!width || !height) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+});
+
+resizeObserver.observe($("canvas"));
+
+camera.position.set(60, -80, 55);
+controls.update();
+
+tumBluetoothlariOlustur();
+changeFloor(4);
+selectMode("inspect");
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+animate();
+
+</script>
+</body>
+</html>

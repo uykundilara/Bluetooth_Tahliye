@@ -1,0 +1,22 @@
+# Python sanal ortamları
+.venv/
+.venv_ble/
+venv/
+
+# Python geçici dosyaları
+__pycache__/
+*.pyc
+*.pyo
+
+# Gizli bilgiler
+.env
+.env.*
+
+# VS Code
+.vscode/
+
+# Geçici dosyalar
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

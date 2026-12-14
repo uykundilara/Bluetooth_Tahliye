@@ -1,0 +1,395 @@
+newmtl KatPlaniSiniri_seed.dgn_Default-RGB(50,255,150)__vis
+    Ns 0.000000
+    Kd 0.196078 1.000000 0.588235
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl BinaAksi_seed.dgn_Default-RGB(255,255,0)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl KatAlani_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl OdaAlani_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl OdaIcYapi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl KapiAcikligi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl PencereAcikligi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl BalkonDuvari_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl BalkonAlani_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl BagimsizBolumAlani_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl BinaAlani_seed.dgn_Default-RGB(255,127,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.498039 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl HATA_OdaPencereBulunamadi_seed.dgn_Default-RGB(255,255,0)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_KatYuzeyi_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_BagimsizBolumYuzeyi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_OdaYuzeyi_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_OdaYuzeyi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_BalkonYuzeyi_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_KapiYuzeyi_seed.dgn_Default-RGB(150,0,50)__vis
+    Ns 0.000000
+    Kd 0.588235 0.000000 0.196078
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_PencereYuzeyi_seed.dgn_Default-RGB(255,255,255)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_KatYuzeyi_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_BagimsizBolumYuzeyi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_OdaYuzeyi_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_OdaYuzeyi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_BalkonYuzeyi_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_KapiYuzeyi_seed.dgn_Default-RGB(150,0,50)__vis
+    Ns 0.000000
+    Kd 0.588235 0.000000 0.196078
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_PencereYuzeyi_seed.dgn_Default-RGB(255,255,255)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_KatYuzeyi_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_BagimsizBolumYuzeyi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_OdaYuzeyi_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_OdaYuzeyi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_BalkonYuzeyi_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_KapiYuzeyi_seed.dgn_Default-RGB(150,0,50)__vis
+    Ns 0.000000
+    Kd 0.588235 0.000000 0.196078
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_PencereYuzeyi_seed.dgn_Default-RGB(255,255,255)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_KatYuzeyi_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_BagimsizBolumYuzeyi_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_OdaYuzeyi_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_OdaYuzeyi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_BalkonYuzeyi_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_KapiYuzeyi_seed.dgn_Default-RGB(150,0,50)__vis
+    Ns 0.000000
+    Kd 0.588235 0.000000 0.196078
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_PencereYuzeyi_seed.dgn_Default-RGB(255,255,255)__vis
+    Ns 0.000000
+    Kd 1.000000 1.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl Default_seed.dgn_Default-RGB(255,127,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.498039 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_KatAlani_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_OdaAlani_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_OdaIcYapi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_BalkonDuvari_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_BalkonAlani_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 1_BagimsizBolumAlani_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_OdaAlani_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_OdaIcYapi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_KatAlani_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_BagimsizBolumAlani_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_BalkonDuvari_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 2_BalkonAlani_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_OdaAlani_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_OdaIcYapi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_KatAlani_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_BagimsizBolumAlani_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_BalkonDuvari_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 3_BalkonAlani_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_OdaAlani_seed.dgn_Default-RGB(0,0,255)__vis
+    Ns 0.000000
+    Kd 0.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_OdaIcYapi_seed.dgn_Default-RGB(172,181,204)__vis
+    Ns 0.000000
+    Kd 0.674510 0.709804 0.800000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_KatAlani_seed.dgn_Default-RGB(0,255,0)__vis
+    Ns 0.000000
+    Kd 0.000000 1.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_BagimsizBolumAlani_seed.dgn_Default-RGB(255,0,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_BalkonDuvari_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 4_BalkonAlani_seed.dgn_Default-RGB(255,0,255)__vis
+    Ns 0.000000
+    Kd 1.000000 0.000000 1.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
+
+newmtl 5_BinaAlani_seed.dgn_Default-RGB(255,127,0)__vis
+    Ns 0.000000
+    Kd 1.000000 0.498039 0.000000
+    Ks 1.000000 1.000000 1.000000
+     d 0.000000
