@@ -246,6 +246,88 @@ details > div {
 
     #coords { top: 65px; }
 }
+#ble-panel > div {
+    padding: 10px;
+}
+
+#ble-count {
+    float: right;
+    color: #93c5fd;
+}
+
+#ble-feed {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.ble-card {
+    background: #0b1220;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 9px;
+    margin: 6px 0;
+}
+
+.ble-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    align-items: center;
+}
+
+.ble-head strong {
+    color: #e2e8f0;
+}
+
+.ble-status {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.ble-meta {
+    color: #a5b4c8;
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.ble-signal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+}
+
+.ble-bars {
+    display: flex;
+    gap: 3px;
+    align-items: end;
+    height: 17px;
+}
+
+.ble-bars i {
+    display: block;
+    width: 7px;
+    background: #334155;
+    border-radius: 2px;
+}
+
+.ble-bars i:nth-child(1) {
+    height: 5px;
+}
+
+.ble-bars i:nth-child(2) {
+    height: 9px;
+}
+
+.ble-bars i:nth-child(3) {
+    height: 13px;
+}
+
+.ble-bars i:nth-child(4) {
+    height: 17px;
+}
 </style>
 </head>
 
@@ -295,7 +377,40 @@ details > div {
                 🏢 Asansöre Git (0,0,0)
             </button>
         </section>
+<section>
+    <h2>YANGIN SENARYOSU</h2>
 
+    <button class="wide"
+            id="random-fire"
+            style="background:#9a3412">
+        🔥 Rastgele Kişi ve Yangın Oluştur
+    </button>
+
+    <button class="wide" id="clear-fire">
+        Senaryoyu Sıfırla
+    </button>
+
+    <div class="info" id="random-fire-info">
+        Henüz kişi ve yangın senaryosu oluşturulmadı.
+    </div>
+
+    <p class="note">
+        Otomatik seçim: zemin katta iki ayrı yürünebilir nokta.
+        Yalnızca simülasyon.
+    </p>
+</section>
+<section>
+    <h2>OTOMATİK TAHLİYE ROTASI</h2>
+    <div id="auto-route-info" class="info" style="white-space:pre-line" aria-live="polite">Kişi ve yangın oluşunca rota otomatik hesaplanır.</div>
+    <button class="wide" id="auto-route-top">Rotayı Üstten Gör</button>
+    <button class="wide" id="auto-route-clear-person">Kişi İşaretini Temizle</button>
+    <p class="note"><span style="color:#28e8a0">● Yeşil: hesaplanan simülasyon yolu</span><br/>
+    <span style="color:#38bdf8">● Mavi: başlangıç</span><br/>
+    <span style="color:#ef4444">● Kırmızı: Yangın çekirdeği (0-2 m)</span><br/>
+    <span style="color:#f97316">● Turuncu: Geçişe kapalı bölge (2-4 m)</span><br/>
+    <span style="color:#f59e0b">● Sarı: Risk bölgesi (4-6 m)</span><br/>
+    Kapılar açık varsayılır. Çıkışlar doğrulanmamış adaylardır. Gerçek tahliyede kullanılamaz.</p>
+</section>
         <section>
             <h2>BLUETOOTH MESH DÜĞÜMLERİ</h2>
 
@@ -337,9 +452,9 @@ details > div {
             <h2>DURUM</h2>
 
             <p class="note">
-                Bu uygulama sensörlere veya gerçek Bluetooth Mesh
-                donanımına bağlı değildir. Kişi ve yangın
-                işaretleri simülasyondur.
+                Z1–Z4 fiziksel BLE cihazları canlı izlenmektedir.
+Gerçek Mesh ağı henüz doğrulanmamıştır.
+Kişi ve yangın işaretleri simülasyondur.
             </p>
 
             <button id="inspect" class="wide">
@@ -383,7 +498,34 @@ details > div {
 
             <!-- AÇILIP KAPANAN PANELLER -->
             <div id="floating">
+                <details id="ble-panel" open>
 
+    <summary>
+        📶 Canlı Bluetooth Takibi
+
+        <span id="ble-count">
+            — / 4
+        </span>
+    </summary>
+
+    <div>
+
+        <div id="ble-feed">
+            Sunucu bekleniyor...
+        </div>
+
+        <div id="ble-list"></div>
+
+        <p class="ble-meta">
+            RSSI reklam paketinden ölçülür.
+            Eski RSSI değeri bağlantının
+            koptuğu anlamına gelmez.
+            Renkler Bluetooth erişimini gösterir.
+        </p>
+
+    </div>
+
+</details>
                 <details id="point-panel">
                     <summary>
                         📍 3B Model Üzerinde Nokta Seçimi
@@ -816,6 +958,7 @@ function changeFloor(number) {
 
     updateNodeSelect();
     drawMarkers();
+    rotaGorunurluk();
 
     if (loaded) {
         focus(visibleMeshes());
@@ -978,6 +1121,7 @@ function loadOBJ(text) {
         );
 
         mesh.userData.floor = floorIndex;
+        mesh.userData.category = category;
 
         next.push(mesh);
         nextFloors[floorIndex].push(mesh);
@@ -1010,12 +1154,17 @@ function loadOBJ(text) {
     person = null;
     fire = null;
 
+    $("random-fire-info").textContent =
+    "Henüz kişi ve yangın senaryosu oluşturulmadı.";
+
     $("person-info").textContent = "Kişi: seçilmedi";
     $("fire-info").textContent = "Yangın: seçilmedi";
 
     $("model-tag").textContent = "3B MODEL YÜKLENDİ";
 
     setCoords(null);
+    sonRastgeleKonumlar = new Set();
+    rotaModelHazirla();
     changeFloor(4);
 
     log(
@@ -1472,6 +1621,280 @@ function tumBluetoothlariOlustur() {
     log("20 sabit Bluetooth düğümü oluşturuldu.");
 }
 
+const fizikselBluetoothlar = {
+    "Z1": "NODE_01",
+    "Z2": "NODE_02",
+    "Z3": "NODE_03",
+    "Z4": "NODE_04"
+};
+
+let bluetoothDurumlari = {};
+let bleApiOk = false;
+
+
+function bleSaat(t) {
+
+    return Number.isFinite(t)
+        ? new Date(t * 1000).toLocaleTimeString(
+            "tr-TR",
+            { hour12: false }
+        )
+        : "—";
+}
+
+
+function bluetoothRengi(id) {
+
+    const cihaz = fizikselBluetoothlar[id];
+
+    if (!cihaz) {
+        return 0x64748b;
+    }
+
+    const kayit = bluetoothDurumlari[cihaz];
+
+    if (
+        !kayit ||
+        !Number.isFinite(kayit.zaman) ||
+        Date.now() / 1000 - kayit.zaman >
+        (kayit.durum === "AKTIF" ? 10 : 60)
+    ) {
+        return 0xeab308;
+    }
+
+    if (kayit.durum === "AKTIF") {
+        return 0x22c55e;
+    }
+
+    if (kayit.durum === "ERISILEMEDI") {
+        return 0xef4444;
+    }
+
+    return 0xeab308;
+}
+
+
+function blePanelGuncelle() {
+
+    const liste = document.getElementById("ble-list");
+
+    const simdi = Date.now() / 1000;
+
+    let aktif = 0;
+
+    const fragment = document.createDocumentFragment();
+
+    for (
+        const [z, id] of Object.entries(fizikselBluetoothlar)
+    ) {
+
+        const d = bluetoothDurumlari[id] || {};
+
+        const renk = bluetoothRengi(z);
+
+        const yesil = renk === 0x22c55e;
+
+        if (yesil) {
+            aktif++;
+        }
+
+        const kart = document.createElement("div");
+
+        kart.className = "ble-card";
+
+        kart.innerHTML = `
+            <div class="ble-head">
+                <strong></strong>
+                <span class="ble-status"></span>
+            </div>
+
+            <div class="ble-meta ble-name"></div>
+
+            <div class="ble-signal">
+
+                <span class="ble-bars">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </span>
+
+                <span class="ble-rssi"></span>
+
+            </div>
+
+            <div class="ble-meta ble-times"></div>
+        `;
+
+        kart.querySelector("strong").textContent =
+            z + " · " + id;
+
+        const status = kart.querySelector(".ble-status");
+
+        status.textContent = yesil
+            ? "● BAĞLI"
+            : renk === 0xef4444
+                ? "● ERİŞİLEMİYOR"
+                : "● BELİRSİZ / BEKLENİYOR";
+
+        status.style.color =
+            "#" + renk.toString(16).padStart(6, "0");
+
+        kart.querySelector(".ble-name").textContent =
+            (d.cihaz_adi || "Cihaz adı bekleniyor")
+            + " · "
+            + (d.mac || "—");
+
+
+        // RSSI SINYAL GUCU
+
+        const rssi = d.rssi;
+
+        const yas = Number.isFinite(d.rssi_zaman)
+            ? Math.max(0, simdi - d.rssi_zaman)
+            : Infinity;
+
+        const olcum =
+            Number.isFinite(rssi) &&
+            Number.isFinite(yas);
+
+        const guncel =
+            bleApiOk &&
+            olcum &&
+            yas <= 10;
+
+        const seviye = !olcum
+            ? 0
+            : rssi >= -60
+                ? 4
+                : rssi >= -75
+                    ? 3
+                    : rssi >= -90
+                        ? 2
+                        : 1;
+
+        const sinyalRenk = seviye >= 3
+            ? "#22c55e"
+            : seviye === 2
+                ? "#eab308"
+                : "#ef4444";
+
+        const kalite = seviye === 4
+            ? "Güçlü"
+            : seviye === 3
+                ? "İyi"
+                : seviye === 2
+                    ? "Orta"
+                    : "Zayıf";
+
+        kart.querySelector(".ble-rssi").textContent =
+            olcum
+                ? rssi + " dBm · " +
+                    (
+                        guncel
+                            ? kalite
+                            : "Son ölçüm (eski)"
+                    )
+                : "— dBm · Ölçüm yok";
+
+        kart.querySelectorAll(".ble-bars i")
+            .forEach((bar, i) => {
+
+                if (guncel && i < seviye) {
+
+                    bar.style.background = sinyalRenk;
+
+                }
+
+            });
+
+
+        // BAGLANTI SAATLERI
+
+        const times = kart.querySelector(".ble-times");
+
+        const satirlar = [
+
+            "RSSI ölçümü: " +
+            bleSaat(d.rssi_zaman),
+
+            "Son veri: " +
+            bleSaat(d.son_okuma),
+
+            "Son bağlantı: " +
+            bleSaat(d.son_baglanti),
+
+            "Son kopma: " +
+            bleSaat(d.son_kopma)
+
+        ];
+
+        for (const line of satirlar) {
+
+            const row = document.createElement("div");
+
+            row.textContent = line;
+
+            times.append(row);
+
+        }
+
+        fragment.append(kart);
+
+    }
+
+    liste.replaceChildren(fragment);
+
+    document.getElementById("ble-count").textContent =
+        bleApiOk
+            ? aktif + " / 4 aktif"
+            : "— / 4";
+
+    document.getElementById("ble-feed").textContent =
+        bleApiOk
+            ? "● Sunucu çevrimiçi · " + bleSaat(simdi)
+            : "● Sunucuya ulaşılamıyor · veriler belirsiz";
+}
+
+
+async function bluetoothGuncelle() {
+
+    try {
+
+        const cevap = await fetch("/api/bluetooth", {
+
+            cache: "no-store",
+
+            signal: AbortSignal.timeout(3000)
+
+        });
+
+        if (!cevap.ok) {
+            throw new Error("Sunucu hatasi");
+        }
+
+        bluetoothDurumlari = await cevap.json();
+
+        bleApiOk = true;
+
+    } catch (hata) {
+
+        bluetoothDurumlari = {};
+
+        bleApiOk = false;
+
+    }
+
+    blePanelGuncelle();
+
+    drawMarkers();
+
+    setTimeout(bluetoothGuncelle, 2000);
+}
+
+setTimeout(bluetoothGuncelle, 1000);
+
+
 function drawMarkers() {
 
     disposeMarkers();
@@ -1484,7 +1907,7 @@ function drawMarkers() {
             node.xyz.length === 3 &&
             (floor === 4 || node.floor === floor)
         ) {
-            dot(node.xyz, 0x22d3ee, id);
+            dot(node.xyz, bluetoothRengi(id), id);
         }
     }
 
@@ -1542,7 +1965,79 @@ if (loaded) {
     showNode();
     log(id + " düğümü kaydedildi.");
 }
+// =======================================
+// RASTGELE YANGIN SENARYOSU
+// =======================================
 
+function rastgeleYanginOlustur() {
+    if (!loaded || !rotaAglar[0]) {
+        log("Önce OBJ modelini yüklemelisin.");
+        return;
+    }
+    const ag = rotaAglar[0];
+    const {anaKapi, yanginKapisi} = rotaZeminHedefleri(ag);
+    const erisilebilir = rotaCoz(ag, [...anaKapi, ...yanginKapisi], null);
+    const noktalar = [...ag.cells.entries()]
+        .filter(([id,c]) => erisilebilir.next.has(id) && c.adj.length>0 &&
+            !sonRastgeleKonumlar.has(id));
+    const secim = rotaSenaryoSec(ag,noktalar,anaKapi,yanginKapisi);
+    if (!secim) {
+        log("Birbirinden ayrı iki uygun simülasyon noktası bulunamadı.");
+        $("random-fire-info").textContent="Yeni senaryo oluşturulamadı.";
+        return;
+    }
+    const {yanginId,kisiId}=secim;
+    const f=ag.cells.get(yanginId), p=ag.cells.get(kisiId);
+    sonRastgeleKonumlar=new Set([yanginId,kisiId]);
+    fire={xyz:[f.x,f.y,ag.z],floor:0,source:"rastgele_simulasyon",
+        createdAt:new Date().toISOString()};
+    person={xyz:[p.x,p.y,ag.z],floor:0,source:"rastgele_simulasyon"};
+    const fireText="Yangın: Zemin Kat | "+fire.xyz.map(n=>n.toFixed(2)).join(", ");
+    const personText="Kişi: Zemin Kat | "+person.xyz.map(n=>n.toFixed(2)).join(", ");
+    $("fire-info").textContent=fireText;
+    $("person-info").textContent=personText;
+    $("random-fire-info").textContent=fireText+"\n"+personText+
+        "\nBaşlangıç: "+new Date(fire.createdAt).toLocaleTimeString("tr-TR");
+    selectMode("inspect");
+    changeFloor(0);
+    topView();
+    drawMarkers();
+    rotaGuncelle();
+    log("Yeni kişi ve yangın senaryosu oluşturuldu.");
+}
+
+// =======================================
+// YANGINI SIFIRLA
+// =======================================
+
+function yanginiSifirla() {
+
+    fire = null;
+    person = null;
+    $("person-info").textContent = "Kişi: seçilmedi";
+
+    $("fire-info").textContent =
+        "Yangın: seçilmedi";
+
+    $("random-fire-info").textContent =
+        "Henüz kişi ve yangın senaryosu oluşturulmadı.";
+
+    drawMarkers();
+
+    setCoords(null);
+
+    rotaGuncelle();
+    log("Yangın senaryosu sıfırlandı.");
+}
+
+
+// =======================================
+// YANGIN BUTONLARI
+// =======================================
+
+$("random-fire").onclick = rastgeleYanginOlustur;
+
+$("clear-fire").onclick = yanginiSifirla;
 // =======================================
 // KİŞİ / YANGIN KONUMU
 // =======================================
@@ -1564,17 +2059,27 @@ function setTarget(point, floorIndex) {
             NAMES[floorIndex] + " | " +
             point.map(x => x.toFixed(2)).join(", ");
 
-    } else {
+    
+} else {
 
-        fire = target;
+    fire = target;
 
-        $("fire-info").textContent =
-            "Yangın: " +
-            NAMES[floorIndex] + " | " +
-            point.map(x => x.toFixed(2)).join(", ");
-    }
+    fire.createdAt = new Date().toISOString();
 
-    drawMarkers();
+    $("random-fire-info").textContent =
+        "Manuel yangın: " +
+        NAMES[floorIndex] +
+        " | " +
+        point.map(x => x.toFixed(2)).join(", ");
+
+    $("fire-info").textContent =
+        "Yangın: " +
+        NAMES[floorIndex] + " | " +
+        point.map(x => x.toFixed(2)).join(", ");
+}
+
+drawMarkers();
+rotaGuncelle();
 
     log(
         (mode === "person" ? "Kişi" : "Yangın") +
@@ -1979,6 +2484,716 @@ resizeObserver.observe($("canvas"));
 
 camera.position.set(60, -80, 55);
 controls.update();
+
+// Pair coplanar door faces into a single opening rectangle in this OBJ.
+// Door panels are assumed open for simulation; wall collision is ignored only in the opening.
+function rotaKapiAcikliklari(kapi) {
+    const clusters=[];
+    const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    for(const s of kapi){
+        const ps=[[s[0],s[1]],[s[2],s[3]]];
+        const found=clusters.filter(c=>ps.some(p=>c.some(q=>dist(p,q)<=0.32)));
+        for(const c of found)ps.push(...c);
+        for(const c of found)clusters.splice(clusters.indexOf(c),1);
+        clusters.push(ps);
+    }
+    return clusters.map(ps=>{
+        const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+        let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+        const horizontal=x1-x0>y1-y0;
+        const width=horizontal?x1-x0:y1-y0;
+        const thick=horizontal?y1-y0:x1-x0;
+        if(width<0.55||width>2.0||thick>0.35)return null;
+        if(horizontal){x0+=0.12;x1-=0.12;y0-=0.16;y1+=0.16;}
+        else{y0+=0.12;y1-=0.12;x0-=0.16;x1+=0.16;}
+        return {x0,x1,y0,y1};
+    }).filter(Boolean);
+}
+
+// Rotation-independent navigation grid generated from OBJ geometry.
+const ROTA_ADIM = 0.25;
+const ROTA_DUVAR = 0.12;
+const ROTA_YANGIN = 4.0;
+const ROTA_RISK = 6.0;
+const ROTA_KAPI_RISK = 6.0;
+function rotaMesafe(x,y,s) {
+    const dx=s[2]-s[0], dy=s[3]-s[1];
+    const t=Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/(dx*dx+dy*dy||1)));
+    return Math.hypot(x-s[0]-t*dx,y-s[1]-t*dy);
+}
+function rotaIcinde(x,y,t) {
+    const [a,b,c]=t;
+    const cross=(p,q)=>(q[0]-p[0])*(y-p[1])-(q[1]-p[1])*(x-p[0]);
+    const u=cross(a,b),v=cross(b,c),w=cross(c,a);
+    return (u>=-1e-7&&v>=-1e-7&&w>=-1e-7)||(u<=1e-7&&v<=1e-7&&w<=1e-7);
+}
+function rotaKesit(t,z) {
+    const ps=[];
+    for(let i=0;i<3;i++){
+        const a=t[i],b=t[(i+1)%3];
+        if((a[2]<z)===(b[2]<z))continue;
+        const f=(z-a[2])/(b[2]-a[2]);
+        ps.push([a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])]);
+    }
+    return ps.length===2&&Math.hypot(ps[0][0]-ps[1][0],ps[0][1]-ps[1][1])>1e-5 ? [...ps[0],...ps[1]]:null;
+}
+function rotaAgOlustur(kat, gruplar) {
+    const z=kat*3.30-0.007*1.1;
+    const taban=[], duvar=[], kapi=[], balkon=[];
+    for(const {category,triangles} of gruplar) for(const t of triangles){
+        if((category==="KatAlani"||category==="BalkonAlani")&&t.every(p=>Math.abs(p[2]-z)<0.08)){
+            const a=t[0],b=t[1],c=t[2];
+            if(Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))>1e-7)(category==="BalkonAlani"?balkon:taban).push(t);
+        }
+        if(/^(OdaYuzeyi|KatYuzeyi|OdaIcYapi|BagimsizBolumYuzeyi|KapiYuzeyi)$/.test(category)){
+            const s=rotaKesit(t,z+1.0);
+            if(s)(category==="KapiYuzeyi"?kapi:duvar).push(s);
+        }
+    }
+    if(!taban.length)return null;
+    const pts=taban.flat(), dx=ROTA_ADIM;
+    const x0=Math.floor(Math.min(...pts.map(p=>p[0]))/dx)*dx;
+    const y0=Math.floor(Math.min(...pts.map(p=>p[1]))/dx)*dx;
+    const nx=Math.ceil((Math.max(...pts.map(p=>p[0]))-x0)/dx)+1;
+    const ny=Math.ceil((Math.max(...pts.map(p=>p[1]))-y0)/dx)+1;
+    if(nx*ny>200000)return null;
+    const inside=(x,y)=>taban.some(t=>rotaIcinde(x,y,t));
+    // Door faces are treated as open in this simulation. Other wall faces remain obstacles.
+    const openings=kat===0?rotaKapiAcikliklari(kapi):[];
+    const acik=(x,y)=>inside(x,y)&&(
+        openings.some(o=>x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1)||
+        !duvar.some(s=>rotaMesafe(x,y,s)<ROTA_DUVAR)
+    );
+    const cells=new Map();
+    const key=(i,j)=>j*nx+i;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+        const x=x0+i*dx,y=y0+j*dx;
+        if(acik(x,y))cells.set(key(i,j),{i,j,x,y,adj:[]});
+    }
+    for(const [id,c] of cells){
+        for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            const i=c.i+di,j=c.j+dj;if(i<0||j<0||i>=nx||j>=ny)continue;
+            const other=key(i,j), b=cells.get(other);
+            if(b&&acik((c.x+b.x)/2,(c.y+b.y)/2))c.adj.push(other);
+        }
+    }
+    // Exterior-door candidates: a door section whose two sides differ in footprint membership.
+    const exterior=[];
+    if(kat===0)for(const s of kapi){
+        const x=(s[0]+s[2])/2,y=(s[1]+s[3])/2;
+        const len=Math.hypot(s[2]-s[0],s[3]-s[1]);
+        if(len<0.12)continue;
+        const a=-(s[3]-s[1])/len,b=(s[2]-s[0])/len;
+        for(const sign of [-1,1]){
+            if(!inside(x+a*sign*0.55,y+b*sign*0.55)&&inside(x-a*sign*0.55,y-b*sign*0.55)&&!balkon.some(t=>rotaIcinde(x+a*sign*0.55,y+b*sign*0.55,t))){
+                exterior.push([x-a*sign*0.35,y-b*sign*0.35]);break;
+            }
+        }
+    }
+    return {kat,z,cells,exterior,acik};
+}
+function rotaEnYakin(ag,xy,max=1.5){
+    let best=null,d=max;
+    for(const [id,c] of ag.cells){const n=Math.hypot(c.x-xy[0],c.y-xy[1]);if(n<d){best=id;d=n;}}
+    return best;
+}
+function rotaCoz(ag,hedefler,atak){
+    // Multi-source Dijkstra for uniform grid edge lengths (BFS).
+    const blocked=new Set(),next=new Map(),queue=[];
+    if(atak)for(const [id,c] of ag.cells)if(Math.hypot(c.x-atak[0],c.y-atak[1])<=ROTA_YANGIN)blocked.add(id);
+    for(const id of hedefler)if(id!==null&&!blocked.has(id)&&!next.has(id)){next.set(id,null);queue.push(id);}
+    for(let i=0;i<queue.length;i++){
+        const id=queue[i],c=ag.cells.get(id);
+        for(const n of c.adj)if(!blocked.has(n)&&!next.has(n)){
+            const b=ag.cells.get(n);
+            if(atak&&rotaMesafe(atak[0],atak[1],[c.x,c.y,b.x,b.y])<=ROTA_YANGIN)continue;
+            next.set(n,id);queue.push(n);
+        }
+    }
+    return {next,blocked};
+}
+function rotaYol(ag,cozum,start){
+    if(start===null||!cozum.next.has(start))return [];
+    const path=[];
+    for(let id=start;id!==null;id=cozum.next.get(id))path.push(ag.cells.get(id));
+    return path;
+}
+
+
+// Risk-aware Dijkstra, lexicographic cost: exposure first, distance second.
+function rotaRiskliCoz(ag, baslangic, hedefler, yangin) {
+    const hedef = new Set(hedefler);
+    if (baslangic === null || !hedef.size) return null;
+   const sert = ROTA_YANGIN;
+   const tercih = ROTA_RISK;
+    const start = ag.cells.get(baslangic);
+    if (!start || Math.hypot(start.x-yangin[0],start.y-yangin[1]) <= sert) return null;
+    const compare = (a,b) => a.risk-b.risk || a.mesafe-b.mesafe;
+    const heap = [], best = new Map(), prev = new Map();
+    function push(v) {
+        let i=heap.length;
+        heap.push(v);
+        while(i>0) {
+            const p=(i-1)>>1;
+            if(compare(heap[p],v)<=0) break;
+            heap[i]=heap[p]; i=p;
+        }
+        heap[i]=v;
+    }
+    function pop() {
+        const first=heap[0], last=heap.pop();
+        if(heap.length) {
+            let i=0;
+            while(i*2+1<heap.length) {
+                let c=i*2+1;
+                if(c+1<heap.length&&compare(heap[c+1],heap[c])<0)c++;
+                if(compare(last,heap[c])<=0)break;
+                heap[i]=heap[c];i=c;
+            }
+            heap[i]=last;
+        }
+        return first;
+    }
+    const ilk={id:baslangic,risk:0,mesafe:0};
+    best.set(baslangic,ilk);push(ilk);
+    while(heap.length) {
+        const cur=pop();
+        if(best.get(cur.id)!==cur)continue;
+        if(hedef.has(cur.id)) {
+            const path=[];
+            for(let id=cur.id;id!==undefined;id=prev.get(id))path.push(ag.cells.get(id));
+            return {...cur,path:path.reverse()};
+        }
+        const a=ag.cells.get(cur.id);
+        for(const id of a.adj) {
+            const b=ag.cells.get(id);
+            const d=rotaMesafe(yangin[0],yangin[1],[a.x,a.y,b.x,b.y]);
+            if(d<=sert)continue;
+            const m=Math.hypot(a.x-b.x,a.y-b.y);
+            const r=m*Math.max(0,(tercih-d)/(tercih-sert))**2;
+            const v={id,risk:cur.risk+r,mesafe:cur.mesafe+m};
+            if(!best.has(id)||compare(v,best.get(id))<0) {
+                best.set(id,v);prev.set(id,cur.id);push(v);
+            }
+        }
+    }
+    return null;
+}
+function rotaKapisiSec(ag, baslangic, anaKapi, yanginKapisi, yangin) {
+
+    const uygunKapilar = ids => ids.filter(id => {
+
+        const p = ag.cells.get(id);
+
+        if (!p) return false;
+
+        return Math.hypot(
+            p.x - yangin[0],
+            p.y - yangin[1]
+        ) > ROTA_KAPI_RISK;
+    });
+
+    const anaHedef = uygunKapilar(anaKapi);
+    const acilHedef = uygunKapilar(yanginKapisi);
+
+    const ana = rotaRiskliCoz(
+        ag, baslangic, anaHedef, yangin
+    );
+
+    const acil = rotaRiskliCoz(
+        ag, baslangic, acilHedef, yangin
+    );
+
+    if (ana && (!acil || ana.risk <= acil.risk + 1e-9)) {
+        return { sonuc: ana, ana: true };
+    }
+
+    if (acil) {
+        return { sonuc: acil, ana: false };
+    }
+
+    return null;
+}
+
+function rotaZeminHedefleri(ag) {
+    // Modeldeki ana kapı ve yangın merdiveni kapısının iç tarafları.
+    const anaKapi=[[2.50,-13.25]]
+        .map(p=>rotaEnYakin(ag,p,0.40)).filter(id=>id!==null);
+    const yanginKapisi=[[0.75,8.00]]
+        .map(p=>rotaEnYakin(ag,p,0.40)).filter(id=>id!==null);
+    return {anaKapi:[...new Set(anaKapi)],yanginKapisi:[...new Set(yanginKapisi)]};
+}
+let sonRastgeleKonumlar=new Set();
+function rotaSenaryoSec(ag,noktalar,anaKapi,yanginKapisi) {
+    if(noktalar.length<2)return null;
+    const hedefler=[...anaKapi,...yanginKapisi].map(id=>ag.cells.get(id)).filter(Boolean);
+    // Pick independently, allowing scenarios where a fire later disconnects the person.
+    const ofset=Math.floor(Math.random()*noktalar.length);
+    for(let i=0;i<noktalar.length;i++) {
+        const [yanginId,f]=noktalar[(ofset+i)%noktalar.length];
+        const kisiler=noktalar.filter(([id,p])=>id!==yanginId &&
+            Math.hypot(p.x-f.x,p.y-f.y)>=ROTA_YANGIN+0.25 &&
+            hedefler.every(h=>Math.hypot(p.x-h.x,p.y-h.y)>=0.75));
+        if(kisiler.length) {
+            const [kisiId]=kisiler[Math.floor(Math.random()*kisiler.length)];
+            return {yanginId,kisiId};
+        }
+    }
+    return null;
+}
+
+// =======================================
+// OTOMATİK TAHLİYE SİMÜLASYONU
+// =======================================
+const rotaGrubu = new THREE.Group();
+scene.add(rotaGrubu);
+let rotaAglar = [null,null,null,null];
+
+function rotaModelHazirla(){
+    rotaAglar=floors.map((items,kat)=>rotaAgOlustur(kat,items.map(mesh=>{
+        const pos=mesh.geometry.getAttribute("position"), triangles=[];
+        for(let i=0;i+2<pos.count;i+=3){
+            triangles.push([0,1,2].map(j=>[pos.getX(i+j),pos.getY(i+j),pos.getZ(i+j)]));
+        }
+        return {category:mesh.userData.category,triangles};
+    })));
+    rotaGuncelle();
+}
+function rotaTemizle(){
+    for(const obj of [...rotaGrubu.children]){
+        rotaGrubu.remove(obj);
+        obj.traverse(o=>{
+            o.geometry?.dispose();
+            if(o.material) {
+                o.material.map?.dispose();
+                o.material.dispose();
+            }
+        });
+    }
+}
+function rotaGorunurluk(){
+    for(const item of rotaGrubu.children)item.visible=floor===4||item.userData.floor===floor;
+}
+function rotaEtiket(parent, x,y,z,label,color){
+    const canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#102138";ctx.fillRect(0,0,512,112);
+    ctx.strokeStyle=color;ctx.lineWidth=8;ctx.strokeRect(4,4,504,104);
+    ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="#fff";ctx.fillText(label,256,56,485);
+    const map=new THREE.CanvasTexture(canvas);
+    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map,depthWrite:false}));
+    sprite.position.set(x,y,z);sprite.scale.set(2.8,0.61,1);parent.add(sprite);
+}
+function rotaCiz(parent,ag,path,label){
+    const z=ag.z+0.22;
+    const points=path.map(c=>new THREE.Vector3(c.x,c.y,z));
+    if(points.length>1){
+        const curve=new THREE.CurvePath();
+        for(let i=1;i<points.length;i++)curve.add(new THREE.LineCurve3(points[i-1],points[i]));
+        const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(2,points.length-1),0.075,6,false),new THREE.MeshBasicMaterial({color:0x28e8a0}));
+        // A straight segment per grid edge, never a smoothed shortcut through a wall.
+        parent.add(mesh);
+        for(let i=6;i<points.length-1;i+=9){
+            const dir=points[i+1].clone().sub(points[i]).normalize();
+            const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.38,8),new THREE.MeshBasicMaterial({color:0x28e8a0}));
+            arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+            arrow.position.copy(points[i]).add(new THREE.Vector3(0,0,0.04));parent.add(arrow);
+        }
+    }
+    const start=path[0],end=path.at(-1);
+    for(const [p,color] of [[start,0x38bdf8],[end,0x28e8a0]]){
+        const dot=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),new THREE.MeshBasicMaterial({color}));
+        dot.position.set(p.x,p.y,z);parent.add(dot);
+    }
+    rotaEtiket(parent,start.x,start.y,z+0.38,label,"#38bdf8");
+}
+function rotaGuncelle() {
+
+    rotaTemizle();
+
+    const info =
+        document.getElementById("auto-route-info");
+
+    if (!loaded || !fire) {
+
+        info.textContent =
+            "Kişi ve yangın senaryosu bekleniyor.";
+
+        return;
+    }
+
+    if (fire.floor !== 0) {
+
+        info.textContent =
+            "Şimdilik yalnızca zemin kat hesaplanıyor.";
+
+        return;
+    }
+
+    const ag = rotaAglar[0];
+
+    if (!ag) {
+
+        info.textContent =
+            "Yürünebilir ağ bulunamadı.";
+
+        return;
+    }
+
+    const group = new THREE.Group();
+
+    group.userData.floor = 0;
+
+    rotaGrubu.add(group);
+
+    const yangin = fire.xyz;
+
+    // ===================================
+    // YANGIN VE RİSK ALANLARI
+    // ===================================
+
+    const riskAlanlari = [
+
+        [0.01, 2, 0xef4444, 0.30],
+
+        [2, ROTA_YANGIN, 0xf97316, 0.24],
+
+        [ROTA_YANGIN, ROTA_RISK, 0xf59e0b, 0.12]
+
+    ];
+
+    for (
+        const [ic, dis, renk, opacity]
+        of riskAlanlari
+    ) {
+
+        const alan = new THREE.Mesh(
+
+            new THREE.RingGeometry(
+                ic,
+                dis,
+                64
+            ),
+
+            new THREE.MeshBasicMaterial({
+
+                color: renk,
+                transparent: true,
+                opacity: opacity,
+                side: THREE.DoubleSide,
+                depthWrite: false
+
+            })
+        );
+
+        alan.position.set(
+            yangin[0],
+            yangin[1],
+            ag.z + 0.08
+        );
+
+        group.add(alan);
+    }
+
+    const mesaj = metin => {
+
+        info.textContent = metin;
+
+        rotaGorunurluk();
+    };
+
+    // ===================================
+    // KİŞİ KONUMU
+    // ===================================
+
+    if (!person) {
+
+        mesaj("Kişi konumu oluşturulmadı.");
+
+        return;
+    }
+
+    if (person.floor !== 0) {
+
+        mesaj(
+            "Kişi zemin katta değil. " +
+            "Katlar arası rota hesaplanmadı."
+        );
+
+        return;
+    }
+
+    const bas = person.xyz;
+
+    const kisiYanginMesafesi = Math.hypot(
+        bas[0] - yangin[0],
+        bas[1] - yangin[1]
+    );
+
+    if (kisiYanginMesafesi <= ROTA_YANGIN) {
+
+        mesaj(
+            "Kişi risk alanı içerisinde.\n" +
+            "UYGUN ROTA BULUNAMADI."
+        );
+
+        return;
+    }
+
+    const baslangic = rotaEnYakin(
+        ag,
+        bas,
+        0.40
+    );
+
+    // ===================================
+    // ANA ÇIKIŞ VE ACİL ÇIKIŞ
+    // ===================================
+
+    const {
+        anaKapi,
+        yanginKapisi
+    } = rotaZeminHedefleri(ag);
+
+    const kapilar = [
+
+        [anaKapi, "ANA ÇIKIŞ"],
+
+        [yanginKapisi, "ACİL ÇIKIŞ"]
+
+    ];
+
+    for (const [ids, etiket] of kapilar) {
+
+        for (const id of ids) {
+
+            const p = ag.cells.get(id);
+
+            const uzaklik = Math.hypot(
+                p.x - yangin[0],
+                p.y - yangin[1]
+            );
+
+            const riskli =
+                uzaklik <= ROTA_KAPI_RISK;
+
+            rotaEtiket(
+
+                group,
+
+                p.x,
+                p.y,
+                ag.z + 0.85,
+
+                etiket,
+
+                riskli
+                    ? "#ef4444"
+                    : "#38bdf8"
+            );
+        }
+    }
+
+    if (
+        baslangic === null ||
+        (!anaKapi.length &&
+         !yanginKapisi.length)
+    ) {
+
+        mesaj(
+            "Kişi veya çıkışlar yürünebilir ağda bulunamadı."
+        );
+
+        return;
+    }
+
+    const snapped = ag.cells.get(baslangic);
+
+    // Kişiden rota başlangıcına geçişi kontrol et.
+
+    if (
+        rotaMesafe(
+
+            yangin[0],
+            yangin[1],
+
+            [
+                bas[0],
+                bas[1],
+                snapped.x,
+                snapped.y
+            ]
+
+        ) <= ROTA_YANGIN
+    ) {
+
+        mesaj(
+            "Başlangıç bağlantısı risk alanından geçiyor.\n" +
+            "UYGUN ROTA BULUNAMADI."
+        );
+
+        return;
+    }
+
+    // Duvar geçişlerini kontrol et.
+
+    if (
+        ag.acik &&
+        [0, 0.25, 0.5, 0.75, 1].some(t =>
+
+            !ag.acik(
+
+                bas[0] +
+                t * (snapped.x - bas[0]),
+
+                bas[1] +
+                t * (snapped.y - bas[1])
+            )
+        )
+    ) {
+
+        mesaj(
+            "Kişinin yürünebilir ağa bağlantısı doğrulanamadı."
+        );
+
+        return;
+    }
+
+    // ===================================
+    // DIJKSTRA İLE ÇIKIŞ SEÇİMİ
+    // ===================================
+
+    const secim = rotaKapisiSec(
+
+        ag,
+
+        baslangic,
+
+        anaKapi,
+
+        yanginKapisi,
+
+        yangin
+    );
+
+    if (!secim) {
+
+        mesaj(
+
+            "ZEMİN KAT\n\n" +
+
+            "UYGUN ROTA BULUNAMADI.\n" +
+
+            "İki çıkış da modelde riskli " +
+            "veya ulaşılamaz durumda."
+        );
+
+        return;
+    }
+
+    const {
+        sonuc,
+        ana
+    } = secim;
+
+    const path = sonuc.path.slice();
+
+    const snapMesafe = Math.hypot(
+
+        bas[0] - snapped.x,
+
+        bas[1] - snapped.y
+    );
+
+    if (snapMesafe > 0.0001) {
+
+        path.unshift({
+
+            x: bas[0],
+
+            y: bas[1]
+        });
+    }
+
+    // Seçilen tahliye rotasını çiz.
+
+    rotaCiz(
+        group,
+        ag,
+        path,
+        "KİŞİ"
+    );
+
+    const kapiDurum = ids => ids.some(id => {
+
+        const p = ag.cells.get(id);
+
+        return p && Math.hypot(
+
+            p.x - yangin[0],
+
+            p.y - yangin[1]
+
+        ) > ROTA_KAPI_RISK;
+
+    }) ? "Risk mesafesi dışında"
+       : "Riskli veya konum bulunamadı";
+
+    const hedef = ana
+        ? "ANA ÇIKIŞ"
+        : "ACİL ÇIKIŞ - YANGIN MERDİVENİ";
+
+    const neden = ana
+
+        ? "Ana çıkış rotası daha düşük veya eşit riskli."
+
+        : "Ana çıkış riskli, ulaşılamıyor veya daha yüksek riskli.";
+
+    mesaj(
+
+        "ZEMİN KAT\n\n" +
+
+        "Algoritma: Dijkstra\n" +
+
+        "Hedef: " + hedef + "\n\n" +
+
+        "Ana çıkış: " +
+        kapiDurum(anaKapi) + "\n" +
+
+        "Acil çıkış: " +
+        kapiDurum(yanginKapisi) + "\n\n" +
+
+        "Rota uzunluğu: " +
+
+        (sonuc.mesafe + snapMesafe)
+            .toFixed(2) + " m\n" +
+
+        "Risk puanı: " +
+
+        sonuc.risk.toFixed(3) + "\n\n" +
+
+        neden + "\n\n" +
+
+        "Yalnızca simülasyon. " +
+        "4 m kapalı alan, 6 m çıkış risk eşiği."
+    );
+
+    rotaGorunurluk();
+}
+
+$("auto-route-clear-person").onclick=()=>{
+    person=null;
+    $("person-info").textContent="Kişi: seçilmedi";
+    drawMarkers();rotaGuncelle();
+    if(loaded)changeFloor(0);
+};
+$("auto-route-top").onclick=()=>{
+    if(!loaded||!fire)return;
+    changeFloor(0);
+    // Use the existing top-view control.
+    topView();
+};
 
 tumBluetoothlariOlustur();
 changeFloor(4);
