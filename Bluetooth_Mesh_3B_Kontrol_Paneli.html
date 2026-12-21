@@ -723,6 +723,20 @@ const ZEMIN_SABIT_DUGUMLER = {
         floor: 0,
         xyz: [-2.7734159600479393, -6.523091561440757, 2.500],
         locationType: "Orta alan - 4. köşe"
+    },
+
+    Z6: {
+    id: "Z6",
+    floor: 0,
+    xyz: [-2.7547, -2.1034, 2.500],
+    locationType: "Sol koridor - orta nokta"
+    },
+
+    Z7: {
+    id: "Z7",
+    floor: 0,
+    xyz: [7.7662, -2.1518, 2.500],
+    locationType: "Sağ koridor - orta nokta"
     }
 
 };
@@ -1564,7 +1578,9 @@ function tumBluetoothlariOlustur() {
         [ 7.6597600936889645, 1.8175043174484056],
         [ 7.872684097290039, -6.121133577019086],
         [ 2.0787396590486176, 2.166485881805421],
-        [-2.7734159600479393, -6.523091561440757]
+        [-2.7734159600479393, -6.523091561440757],
+        [-2.7547, -2.1034],
+        [ 7.7662, -2.1518]
     ];
 
     const aciklamalar = [
@@ -1572,20 +1588,22 @@ function tumBluetoothlariOlustur() {
         "Orta alan - 1. köşe",
         "Orta alan - 2. köşe",
         "Orta alan - 3. köşe",
-        "Orta alan - 4. köşe"
+        "Orta alan - 4. köşe",
+        "Sol koridor - orta nokta",
+        "Sağ koridor - orta nokta"
     ];
 
-    // Önceki düğümleri temizle.
     nodes = {};
 
-    // 4 kat × 5 düğüm
     for (let kat = 0; kat < 4; kat++) {
 
         const z = Number(
             (2.50 + kat * 3.30).toFixed(2)
         );
 
-        for (let i = 0; i < 5; i++) {
+        const cihazSayisi = kat === 0 ? 7 : 5;
+
+        for (let i = 0; i < cihazSayisi; i++) {
 
             const id = kat === 0
                 ? `Z${i + 1}`
@@ -1605,7 +1623,6 @@ function tumBluetoothlariOlustur() {
         }
     }
 
-    // Kalıcı kayıt
     try {
         localStorage.setItem(
             "bt_nodes_v2",
@@ -1618,14 +1635,17 @@ function tumBluetoothlariOlustur() {
     updateNodeSelect();
     drawMarkers();
 
-    log("20 sabit Bluetooth düğümü oluşturuldu.");
+    log("22 sabit Bluetooth düğümü oluşturuldu.");
 }
 
 const fizikselBluetoothlar = {
     "Z1": "NODE_01",
     "Z2": "NODE_02",
     "Z3": "NODE_03",
-    "Z4": "NODE_04"
+    "Z4": "NODE_04",
+    "Z5": "NODE_05",
+    "Z6": "NODE_06",
+    "Z7": "NODE_07"
 };
 
 let bluetoothDurumlari = {};
