@@ -128,12 +128,12 @@ katlar = {
 # Simdilik ornek konumlar kullaniyoruz.
 
 BLUETOOTH_KONUMLARI = {
-    1: [  # Zemin Kat
+        1: [  # Zemin Kat
         (0.40, 0.23),  # Z1
         (0.45, 0.66),  # Z2
         (0.62, 0.23),  # Z3
         (0.35, 0.45),  # Z4
-        (0.68, 0.45)   # Z5
+        (0.68, 0.45),  # Z5
         (0.52, 0.23),  # Z6
         (0.56, 0.66),  # Z7
     ],
